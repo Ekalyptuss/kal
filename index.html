@@ -23,7 +23,8 @@
       .then((jawaban) => jawaban.json())
       .then(async ({ url }) => {
         if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw new Error('alamat tidak sah')
-        await fetch(url + '/api/health', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000) })
+        const sehat = await fetch(url + '/api/health', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((jawaban) => jawaban.json())
+        if (!sehat.ok) throw new Error('server mati')
         location.replace(url + location.hash)
       })
       .catch(() => tampil('KAL AI sedang tidak aktif. Coba lagi beberapa saat lagi.'))
