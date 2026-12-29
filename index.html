@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KAL AI</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07060d; color: #e5e7eb; font-family: system-ui, sans-serif; text-align: center }
+    img { width: 96px; height: 96px }
+    p { margin: 16px }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="logo.svg" alt="KAL">
+    <p id="pesan">Membuka KAL AI…</p>
+  </main>
+  <script>
+    // Alamat tunnel berganti tiap laptop menyala; alamat.json diperbarui otomatis oleh laptop.
+    const tampil = (teks) => { document.getElementById('pesan').textContent = teks }
+    fetch('alamat.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((jawaban) => jawaban.json())
+      .then(async ({ url }) => {
+        if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw new Error('alamat tidak sah')
+        await fetch(url + '/api/health', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000) })
+        location.replace(url + location.hash)
+      })
+      .catch(() => tampil('KAL AI sedang tidak aktif. Coba lagi beberapa saat lagi.'))
+  </script>
+</body>
+</html>
